@@ -1,24 +1,26 @@
-do $$
-declare
+DO $$
+DECLARE
     n integer;
     token text;
-begin
-    assert length(secret()) = 64;
-    assert secret(null) is null;
-    assert (select count(distinct secret()) from generate_series(1, 100)) = 100;
+BEGIN
+    ASSERT length(secret()) = 64;
+    ASSERT secret(NULL) IS NULL;
+    ASSERT (SELECT count(DISTINCT secret()) FROM generate_series(1, 100)) = 100;
 
-    for n in 1..1024 loop
+    FOR n IN 1..1024 LOOP
         token := secret(n);
-        assert length(token) = n and token ~ '^[A-Za-z0-9_-]+$';
-    end loop;
+        ASSERT length(token) = n
+            AND token ~ '^[A-Za-z0-9_-]+$';
+    END LOOP;
 
-    foreach n in array array[-1, 0, 1025] loop
-        begin
-            perform secret(n);
-            raise exception 'Accepted invalid length %', n;
-        exception when invalid_parameter_value then
-            null;
-        end;
-    end loop;
-end
+    FOREACH n IN ARRAY ARRAY[-1, 0, 1025] LOOP
+        BEGIN
+            PERFORM secret(n);
+            RAISE EXCEPTION 'Accepted invalid length %', n;
+        EXCEPTION
+            WHEN invalid_parameter_value THEN
+                NULL;
+        END;
+    END LOOP;
+END
 $$;
