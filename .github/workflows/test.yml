@@ -10,9 +10,15 @@ permissions:
 jobs:
   postgres:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: sudo systemctl start postgresql
-      - run: cat secret.sql secret.sql test.sql | sudo -u postgres psql -X -v ON_ERROR_STOP=1
+      - name: Install twice and test every supported length
+        run: cat secret.sql secret.sql test.sql | docker exec -i ${{ job.services.db.id }} psql -X -U postgres -v ON_ERROR_STOP=1
