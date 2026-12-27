@@ -7,7 +7,7 @@ begin
     assert secret(null) is null;
     assert (select count(distinct secret()) from generate_series(1, 100)) = 100;
 
-    foreach n in array array[1, 2, 3, 63, 64, 76, 77, 1024] loop
+    for n in 1..1024 loop
         token := secret(n);
         assert length(token) = n and token ~ '^[A-Za-z0-9_-]+$';
     end loop;
