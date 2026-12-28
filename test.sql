@@ -3,14 +3,14 @@ DECLARE
     n integer;
     token text;
 BEGIN
-    PERFORM set_config('plpgsql.check_asserts', 'on', true);
+    SET LOCAL plpgsql.check_asserts = on;
     ASSERT length(secret()) = 64;
     ASSERT secret(NULL) IS NULL;
     ASSERT (SELECT count(DISTINCT secret()) FROM generate_series(1, 100)) = 100;
 
     FOR n IN 1..1024 LOOP
         token := secret(n);
-        ASSERT length(token) = n AND token ~ '^[A-Za-z0-9_-]+$', format('Invalid token of length %s', n);
+        ASSERT length(token) = n AND token COLLATE "C" ~ '^[A-Za-z0-9_-]+$', format('Invalid token of length %s', n);
     END LOOP;
 
     FOREACH n IN ARRAY ARRAY[-1, 0, 1025] LOOP
