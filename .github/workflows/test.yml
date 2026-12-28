@@ -24,7 +24,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Install twice and test every supported length
-        run: >-
+        shell: bash
+        run: |
+          test -s test.sql
           cat secret.sql secret.sql test.sql |
-          docker exec -i ${{ job.services.db.id }}
-          psql -X -U postgres -v ON_ERROR_STOP=1
+            docker exec -i ${{ job.services.db.id }} psql -X -U postgres -v ON_ERROR_STOP=1

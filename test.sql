@@ -3,6 +3,7 @@ DECLARE
     n integer;
     token text;
 BEGIN
+    PERFORM set_config('plpgsql.check_asserts', 'on', true);
     ASSERT length(secret()) = 64;
     ASSERT secret(NULL) IS NULL;
     ASSERT (SELECT count(DISTINCT secret()) FROM generate_series(1, 100)) = 100;
